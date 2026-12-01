@@ -1,7 +1,7 @@
 {
-  "name": "English Quest – מתכוננים למבחן באנגלית",
+  "name": "English Quest – מתכוננים למבחן באנגלית 20/12",
   "short_name": "English Quest",
-  "description": "משחק אנגלית לכיתה ד': אותיות וצלילים, ch/sh/th, מספרים 1-12, אוצר מילים, קריאה ומבחן ניסיון",
+  "description": "משחק אנגלית לכיתה ד': צבעים, מספרים 1-12, ימי השבוע, אוצר מילים, תרגום והשלמת משפטים",
   "lang": "he",
   "dir": "rtl",
   "start_url": "./",
@@ -20,7 +20,7 @@
   ],
   "shortcuts": [
     { "name": "מבחן ניסיון", "short_name": "מבחן", "url": "./#/play/exam?level=1", "icons": [{ "src": "./assets/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "ch sh th", "short_name": "צלילים", "url": "./#/play/digraph?level=1", "icons": [{ "src": "./assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "פיצוץ בלונים", "short_name": "בלונים", "url": "./#/play/balloons?level=1", "icons": [{ "src": "./assets/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Boss Battle", "short_name": "בוס", "url": "./#/play/boss?level=1", "icons": [{ "src": "./assets/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

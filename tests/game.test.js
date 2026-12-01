@@ -28,10 +28,10 @@ test('badges evaluate only new ones', () => {
   const ids = evaluate(s);
   assert.ok(!ids.includes('subs_100'));
   assert.ok(!ids.includes('first_round'));
-  s.stats = { spelling: { rounds: 1, perfect: 1, correct: 10, total: 10 } };
+  s.stats = { colors: { rounds: 1, perfect: 1, correct: 10, total: 10 } };
   const ids2 = evaluate(s);
   assert.ok(ids2.includes('first_round'));
-  assert.ok(ids2.includes('perfect_spelling'));
+  assert.ok(ids2.includes('perfect_colors'));
   assert.equal(new Set(BADGES.map((b) => b.id)).size, BADGES.length);
 });
 
