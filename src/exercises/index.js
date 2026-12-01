@@ -1,27 +1,18 @@
-import hearletter from './hearletter.js';
-import firstletter from './firstletter.js';
-import missing from './missing.js';
-import trace from './trace.js';
-import digraph from './digraph.js';
-import sort from './sort.js';
-import translate from './translate.js';
-import vocabulary from './vocabulary.js';
-import listening from './listening.js';
-import spelling from './spelling.js';
-import order from './order.js';
-import numbers from './numbers.js';
-import reading from './reading.js';
-import myname from './myname.js';
+import colors, { balloons, colorspell } from './colors.js';
+import numbers, { numspell } from './numbers.js';
+import days, { weektrain, dayspell } from './days.js';
+import vocab, { memory } from './vocab.js';
+import { sentrans, sentbuild, cloze } from './sentences.js';
 import boss from './boss.js';
 import exam from './exam.js';
 
-// The studio map: each world is a stop on the path, modes are its levels
+// The map: one world per topic on the teacher's focus sheet
 export const WORLDS = [
-  { id: 'letters', title: 'עולם האותיות', icon: '🔤', color: 'lime', modes: [hearletter, firstletter, missing, trace] },
-  { id: 'sounds', title: 'צלילים ch sh th', icon: '🔊', color: 'sky', modes: [digraph, sort] },
-  { id: 'words', title: 'עולם המילים', icon: '📚', color: 'sun', modes: [translate, vocabulary, listening, order, spelling] },
-  { id: 'numbers', title: 'מספרים 1-12', icon: '🔟', color: 'coral', modes: [numbers] },
-  { id: 'reading', title: 'קריאה וכתיבה', icon: '📖', color: 'mint', modes: [reading, myname] },
+  { id: 'colors', title: 'עולם הצבעים', icon: '🎨', color: 'coral', modes: [colors, balloons, colorspell] },
+  { id: 'numbers', title: 'מספרים 1-12', icon: '🔢', color: 'sun', modes: [numbers, numspell] },
+  { id: 'days', title: 'ימי השבוע', icon: '📅', color: 'sky', modes: [days, weektrain, dayspell] },
+  { id: 'vocab', title: 'אוצר מילים', icon: '📗', color: 'lime', modes: [vocab, memory] },
+  { id: 'sentences', title: 'משפטים', icon: '💬', color: 'mint', modes: [sentrans, cloze, sentbuild] },
 ];
 
 export const MODES = [...WORLDS.flatMap((w) => w.modes), boss, exam];

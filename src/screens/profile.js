@@ -12,7 +12,7 @@ import { installButton } from './install.js';
 export function renderProfile(root) {
   const state = store.get();
   const avatar = avatarById(state.profile.avatar);
-  const owned = new Set(state.badges);
+  const owned = new Set(state.badges.filter((id) => BADGES.some((b) => b.id === id)));
 
   root.innerHTML = '';
   root.append(

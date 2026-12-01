@@ -1,18 +1,16 @@
 import { el, pick } from '../core/utils.js';
-import firstletter from './firstletter.js';
-import hearletter from './hearletter.js';
-import vocabulary from './vocabulary.js';
-import missing from './missing.js';
-import digraph from './digraph.js';
-import translate from './translate.js';
+import colors from './colors.js';
 import numbers from './numbers.js';
-import listening from './listening.js';
+import days from './days.js';
+import vocab from './vocab.js';
+import { cloze, sentrans } from './sentences.js';
 
 const BOSSES = [
-  { name: 'Letter Monster', emoji: '👾', he: 'מפלצת האותיות' },
-  { name: 'Spelling Dragon', emoji: '🐉', he: 'דרקון האיות' },
+  { name: 'Color Monster', emoji: '👾', he: 'מפלצת הצבעים' },
+  { name: 'Week Dragon', emoji: '🐉', he: 'דרקון השבוע' },
   { name: 'Robo Test', emoji: '🤖', he: 'רובוט המבחן' },
   { name: 'Word Ghost', emoji: '👻', he: 'רוח המילים' },
+  { name: 'Number Ninja', emoji: '🥷', he: 'נינג׳ת המספרים' },
 ];
 
 export default {
@@ -38,8 +36,9 @@ export default {
             const playerHearts = el('div.hearts', { 'aria-label': 'החיים שלך' });
             const timer = el('div.timer.big');
             const comboEl = el('div.combo-badge', { 'aria-live': 'off' });
+            const bossFace = el('span.boss-emoji', {}, boss.emoji);
             hud.append(
-              el('div.boss-title', {}, el('span.boss-emoji', {}, boss.emoji), el('div', {}, el('strong.en', {}, boss.name), el('small', {}, boss.he))),
+              el('div.boss-title', {}, bossFace, el('div', {}, el('strong.en', {}, boss.name), el('small', {}, boss.he))),
               bossBar, el('div.hud-row', {}, playerHearts, timer, comboEl),
             );
             const qArea = el('div.boss-question');
@@ -77,11 +76,13 @@ export default {
                   combo++;
                   bossHp -= 1;
                   hud.classList.add('shake');
+                  bossFace.classList.remove('hit'); void bossFace.offsetWidth; bossFace.classList.add('hit');
                   setTimeout(() => hud.classList.remove('shake'), 400);
                   api.sfx('hit');
                 } else {
                   combo = 0;
                   playerHp -= 1;
+                  bossFace.classList.remove('laugh'); void bossFace.offsetWidth; bossFace.classList.add('laugh');
                 }
                 drawHud();
                 api.answer(correct, { ...opts, silent: true });
@@ -90,7 +91,7 @@ export default {
                 setTimeout(nextQuestion, correct ? 500 : 900);
               },
             };
-            const gens = [firstletter, hearletter, vocabulary, missing, digraph, translate, numbers, listening].map((m) => m.create(subLevel, subApi));
+            const gens = [colors, numbers, days, vocab, cloze, sentrans].map((m) => m.create(subLevel, subApi));
 
             function nextQuestion() {
               if (ended) return;

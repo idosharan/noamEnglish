@@ -2,6 +2,7 @@ import { el, formatCount } from '../core/utils.js';
 import { store } from '../core/store.js';
 import { sfx } from '../core/audio.js';
 import { burst } from '../core/confetti.js';
+import { levelUpOverlay, countUp } from '../core/fx.js';
 import { navigate } from '../core/router.js';
 import { modeById, LEVEL_LABELS } from '../exercises/index.js';
 import { badgeById } from '../game/badges.js';
@@ -35,9 +36,9 @@ export function renderResults(root) {
       el('p.sub', {}, `${mode.icon} ${mode.title} · רמה ${LEVEL_LABELS[r.level]} · `, el('span.num', {}, `${r.correct}/${r.total}`), ` נכונות${r.elapsedSec != null ? ` · ${r.elapsedSec} שניות` : ''}`),
 
       el('div.reward-grid', {},
-        rewardCard('🔔', `+${r.subs}`, 'סאבים'),
-        rewardCard('👍', `+${r.likes + (r.questLikes || 0)}`, 'לייקים'),
-        rewardCard('🔥', `x${r.maxCombo}`, 'קומבו מקסימלי'),
+        rewardCard('🔔', r.subs, 'סאבים', '+'),
+        rewardCard('👍', r.likes + (r.questLikes || 0), 'לייקים', '+'),
+        rewardCard('🔥', r.maxCombo, 'קומבו מקסימלי', 'x'),
       ),
 
       el('div.level-card', {},
@@ -67,10 +68,12 @@ export function renderResults(root) {
   setTimeout(() => {
     if (stars >= 2 || r.won) { burst({ count: 120 }); sfx(r.leveledUp ? 'levelup' : 'win'); }
     else if (r.mode === 'boss' && !r.won) sfx('lose');
-    if (r.leveledUp) setTimeout(() => burst({ count: 80, y: innerHeight / 2 }), 500);
+    if (r.leveledUp) setTimeout(() => { levelUpOverlay(r.levelAfter); burst({ count: 100, y: innerHeight / 2 }); }, 700);
   }, 200);
 }
 
-function rewardCard(icon, value, label) {
-  return el('div.reward', {}, el('span.reward-icon', {}, icon), el('strong.num', {}, value), el('small', {}, label));
+function rewardCard(icon, value, label, prefix) {
+  const num = el('strong.num', {}, `${prefix}0`);
+  setTimeout(() => countUp(num, value, { prefix }), 250);
+  return el('div.reward', {}, el('span.reward-icon', {}, icon), num, el('small', {}, label));
 }

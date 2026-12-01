@@ -1,10 +1,11 @@
-import { el, formatCount } from '../core/utils.js';
+import { el, formatCount, todayKey, daysBetween } from '../core/utils.js';
 import { store } from '../core/store.js';
 import { navigate } from '../core/router.js';
 import { sfx } from '../core/audio.js';
 import { WORLDS, LEVEL_LABELS, roundLength, modeById } from '../exercises/index.js';
 import { levelProgress, maxDifficultyFor } from '../game/xp.js';
 import { avatarById } from '../data/avatars.js';
+import { EXAM_DATE, EXAM_LABEL } from '../data/words.js';
 import { installBanner, shouldShowInstall } from './install.js';
 
 export function starsFor(mode, stats) {
@@ -56,9 +57,11 @@ export function renderStudio(root) {
         el('span.next-go', { 'aria-hidden': 'true' }, '▶'),
       ),
 
+      countdownCard(),
+
       shouldShowInstall(state) ? installBanner() : null,
 
-      el('div.map', {}, ...WORLDS.map((w, wi) => worldBlock(w, wi, state, maxLevel))),
+      el('div.map', {}, ...WORLDS.map((w, wi) => worldBlock(w, wi, state, maxLevel, suggested))),
 
       el('div.finale', {},
         el('h2.world-title', {}, el('span', {}, '🏰'), 'אתגר הסיום'),
@@ -79,19 +82,38 @@ export function renderStudio(root) {
   );
 }
 
-function worldBlock(world, index, state, maxLevel) {
+function countdownCard() {
+  const left = daysBetween(todayKey(), EXAM_DATE);
+  if (left < 0) return null;
+  const title = left === 0 ? 'היום המבחן! בהצלחה 🍀' : left === 1 ? 'מחר המבחן! עוד סבב קטן 💪' : `עוד ${left} ימים למבחן!`;
+  return el('section.countdown', { 'aria-label': 'ספירה לאחור למבחן' },
+    el('div.cd-top', {},
+      el('span.cd-clock', { 'aria-hidden': 'true' }, '⏳'),
+      el('div.cd-text', {}, el('strong', {}, title), el('small', {}, `מבחן שכבה ד' · ${EXAM_LABEL} · חוזרים על הפרק הראשון`)),
+      left > 0 ? el('span.cd-num.num', {}, String(left)) : null,
+    ),
+    el('div.cd-topics', {}, ...WORLDS.map((w) => el('button.cd-topic', {
+      type: 'button', dataset: { world: w.color },
+      onclick: () => document.getElementById(`world-${w.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    }, el('span', { 'aria-hidden': 'true' }, w.icon), w.title))),
+  );
+}
+
+function worldBlock(world, index, state, maxLevel, suggested) {
   const earned = world.modes.reduce((s, m) => s + starsFor(m, state.stats), 0);
-  return el('section.world', { dataset: { world: world.color } },
+  return el('section.world', { id: `world-${world.id}`, dataset: { world: world.color } },
     el('h2.world-title', {},
       el('span.world-num', {}, String(index + 1)),
-      el('span.world-name', {}, world.icon, ' ', world.title),
+      el('span.world-name', {}, el('span.world-icon', { 'aria-hidden': 'true' }, world.icon), ' ', world.title),
       el('span.world-stars.num', { 'aria-label': `${earned} כוכבים` }, `★ ${earned}/${world.modes.length * 3}`),
     ),
     el('div.path', {}, ...world.modes.map((m, i) => {
       const stars = starsFor(m, state.stats);
-      return el('div', { class: `node-wrap pos-${i % 4}` },
+      const isNext = m === suggested;
+      return el('div', { class: `node-wrap pos-${i % 4}`, style: `--i:${i}` },
+        isNext ? el('span.node-bubble', { 'aria-hidden': 'true' }, 'שחקו! ▶') : null,
         el('button', {
-          type: 'button', class: `node ${stars === 3 ? 'gold' : stars ? 'played' : ''}`,
+          type: 'button', class: `node ${stars === 3 ? 'gold' : stars ? 'played' : ''} ${isNext ? 'next' : ''}`,
           'aria-label': `${m.title} – ${stars} כוכבים`,
           onclick: () => { sfx('tick'); openModeSheet(m, maxLevel); },
         }, el('span.node-icon', { 'aria-hidden': 'true' }, m.icon)),

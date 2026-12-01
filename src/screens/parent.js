@@ -2,15 +2,13 @@ import { el } from '../core/utils.js';
 import { store } from '../core/store.js';
 import { navigate } from '../core/router.js';
 import { WORLDS, modeById, roundLength } from '../exercises/index.js';
-import { EXAM_WORDS, wordByEn } from '../data/words.js';
+import { EXAM_WORDS, wordByEn, label, EXAM_LABEL, CATEGORIES } from '../data/words.js';
 
 const pct = (c, t) => (t ? Math.round((c / t) * 100) : 0);
 
 function wordLabel(key) {
-  if (key.startsWith('letter:')) { const c = key.slice(7); return { en: `${c.toUpperCase()}${c}`, he: 'אות' }; }
-  if (key === 'name') return { en: 'Noam', he: 'כתיבת השם' };
   const w = wordByEn(key);
-  return { en: w?.display || key, he: w?.he || '' };
+  return { en: w ? label(w) : key, he: w?.he || '' };
 }
 
 export function renderParent(root) {
@@ -20,7 +18,8 @@ export function renderParent(root) {
   const correct = stats.reduce((s, m) => s + (m.correct || 0), 0);
   const total = stats.reduce((s, m) => s + (m.total || 0), 0);
   const exam = state.stats.exam;
-  const words = Object.entries(state.words || {}).map(([k, v]) => ({ key: k, ...v, t: v.c + v.w, acc: pct(v.c, v.c + v.w) }));
+  // only words from the current material (older practice data is ignored)
+  const words = Object.entries(state.words || {}).filter(([k]) => wordByEn(k)).map(([k, v]) => ({ key: k, ...v, t: v.c + v.w, acc: pct(v.c, v.c + v.w) }));
   const weak = words.filter((w) => w.w > 0 && (w.acc < 70 || !w.lastOk)).sort((a, b) => a.acc - b.acc || b.w - a.w).slice(0, 20);
   const strong = words.filter((w) => w.t >= 3 && w.acc >= 90).length;
   const unseen = EXAM_WORDS.filter((w) => !state.words?.[w.en]);
@@ -32,7 +31,7 @@ export function renderParent(root) {
         el('button.icon-btn', { type: 'button', 'aria-label': 'חזרה', onclick: () => navigate('/profile') }, '→'),
         el('h1', {}, '👨‍👩‍👦 מסך הורים'),
       ),
-      el('p.muted', {}, 'מבחן מיפוי: 15/10/2026 · החומר: אותיות וצלילים, ch/sh/th, מספרים 1-12, אוצר מילים, קריאה, כתיבת השם.'),
+      el('p.muted', {}, `מבחן שכבה ד': ${EXAM_LABEL} (חזרה על הפרק הראשון). החומר: צבעים, מספרים 1-12 וימי השבוע (פירוש + כתיבה באנגלית), אוצר מילים (פירוש בלבד), תרגום משפטים, כתיבת משפטים ממאגר מילים, השלמת משפטים.`),
 
       el('div.kpis', {},
         kpi('🎮', String(rounds), 'סבבים'),
@@ -67,7 +66,7 @@ export function renderParent(root) {
 
       el('h2', {}, `👀 מילים מהמבחן שעוד לא תורגלו (${unseen.length})`),
       unseen.length
-        ? el('div.tag-cloud', {}, ...unseen.map((w) => el('span.tag', {}, el('span.en', {}, w.display || w.en), ` ${w.he}`)))
+        ? el('div.tag-cloud', {}, ...unseen.map((w) => el('span.tag', { title: CATEGORIES[w.category] }, el('span.en', {}, label(w)), ` ${w.he}`)))
         : el('p.muted', {}, 'כל מילות המבחן תורגלו לפחות פעם אחת ✅'),
 
       el('button.primary.big', { type: 'button', onclick: () => navigate('/play/exam?level=1') }, '📝 מבחן ניסיון'),

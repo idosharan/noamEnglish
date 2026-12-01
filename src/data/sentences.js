@@ -1,64 +1,95 @@
-// Sentences: `en` must be buildable from its words (builder mode); `he` is the correct translation.
-const S = (en, he, distractors, level = 1) => ({ en, he, distractors, level });
+import { COLORS, DAYS, NUMBER_WORDS } from './words.js';
 
-export const SENTENCES = [
-  S('The cat is in the box.', 'החתול בתוך הקופסה', ['החתול על השטיח', 'הכלב בתוך הקופסה', 'החתול על הקופסה']),
-  S('The dog is on the bed.', 'הכלב על המיטה', ['הכלב בתוך המיטה', 'החתול על המיטה', 'הכלב מתחת למיטה']),
-  S('She has a red hat.', 'יש לה כובע אדום', ['יש לו כובע אדום', 'אין לה כובע', 'יש לה תיק אדום']),
-  S('I like the big elephant.', 'אני אוהב את הפיל הגדול', ['אני אוהב את הכלב הקטן', 'אני מפחד מהפיל הגדול', 'אני אוהב את הפיל הקטן']),
-  S('The hen is on the mat.', 'התרנגולת על השטיח', ['התרנגולת בתוך הקופסה', 'התרנגולת על המיטה', 'הפרה על השטיח']),
-  S('The pig is sad.', 'החזיר עצוב', ['החזיר שמח', 'החזיר רעב', 'החזיר גדול']),
-  S('The telephone is in the bag.', 'הטלפון בתוך התיק', ['הטלפון על השולחן', 'הטלפון על המיטה', 'המחשב בתוך התיק']),
-  S('The pen is on the box.', 'העט על הקופסה', ['העט בתוך הקופסה', 'העט על המיטה', 'העיפרון על הקופסה']),
-  S('Dad has a big test.', 'לאבא יש מבחן גדול', ['לאמא יש מבחן גדול', 'לאבא אין מבחן', 'לאבא יש תיק גדול']),
-  S('The picture is on the wall.', 'התמונה על הקיר', ['התמונה בתוך הקופסה', 'התמונה על המיטה', 'השעון על הקיר'], 2),
-  S('The sofa is big.', 'הספה גדולה', ['הספה קטנה', 'הספה שבורה', 'המיטה גדולה']),
-  S('I like the cat.', 'אני אוהב את החתול', ['אני מפחד מהחתול', 'אני לא אוהב חתולים', 'אני אוהב את הכלב']),
-  S('He is on the mat.', 'הוא על השטיח', ['הוא בתוך הקופסה', 'הוא על המיטה', 'היא על השטיח']),
-  S('She is in the igloo.', 'היא בתוך האיגלו', ['היא על האיגלו', 'היא בתוך התיק', 'הוא בתוך האיגלו']),
-  S('The man has a hat.', 'לאיש יש כובע', ['לאיש אין כובע', 'לאישה יש כובע', 'לאיש יש תיק']),
-  S('I have ten eggs.', 'יש לי עשר ביצים', ['יש לי שתי ביצים', 'אין לי ביצים', 'יש לי עשרה תפוחים']),
-  S('The iguana is on the mat.', 'האיגואנה על השטיח', ['האיגואנה בתוך הקופסה', 'האיגואנה על המיטה', 'הנחש על השטיח'], 2),
-  S('The pupil is happy at home.', 'התלמיד שמח בבית', ['התלמיד עצוב בבית', 'התלמיד שמח בבית הספר', 'המורה שמח בבית'], 2),
-  S('The computer is on the desk.', 'המחשב על השולחן', ['המחשב בתוך התיק', 'המחשב על המיטה', 'הספר על השולחן']),
-  S('The mouse is in the box.', 'העכבר בתוך הקופסה', ['העכבר על השטיח', 'העכבר על המיטה', 'החתול בתוך הקופסה']),
-  S('The carrot is in the bag.', 'הגזר בתוך התיק', ['הגזר על השולחן', 'הגזר על המיטה', 'התפוח בתוך התיק']),
+// Sentences use only words from the focus sheet plus basic glue words (I, my, a, the, is, on, in, to, and).
+// `trap` = a Hebrew sentence that is almost right (tests real reading). `alt` = other correct word orders.
+const F = (id, en, he, trap, extra = {}) => ({ id, group: id, en, he, trap, ...extra });
 
-  // ---- grade 4 ----
-  S('The apple is red.', 'התפוח אדום', ['התפוח ירוק', 'הבננה צהובה', 'התפוח קטן']),
-  S('The frog is green and small.', 'הצפרדע ירוקה וקטנה', ['הצפרדע ירוקה וגדולה', 'הצפרדע חומה וקטנה', 'הדג ירוק וקטן'], 2),
-  S('My brother has a blue bag.', 'לאח שלי יש תיק כחול', ['לאחות שלי יש תיק כחול', 'לאח שלי יש כובע כחול', 'לאח שלי יש תיק אדום'], 2),
-  S('Mom has bread and cheese.', 'לאמא יש לחם וגבינה', ['לאמא יש לחם וחלב', 'לאבא יש לחם וגבינה', 'לאמא יש עוגה וגבינה'], 2),
-  S('The bird is in the tree.', 'הציפור על העץ', ['הציפור על הבית', 'הדג בעץ', 'הציפור מתחת לעץ']),
-  S('I read a book at school.', 'אני קורא ספר בבית הספר', ['אני כותב ספר בבית הספר', 'אני קורא ספר בבית', 'אני קורא עיתון בבית הספר'], 2),
-  S('The teacher has a big clock.', 'למורה יש שעון גדול', ['למורה יש שעון קטן', 'לתלמיד יש שעון גדול', 'למורה יש ספר גדול'], 2),
-  S('The fish can swim fast.', 'הדג יכול לשחות מהר', ['הדג יכול לשחות לאט', 'הדג יכול לקפוץ מהר', 'הציפור יכולה לשחות מהר'], 2),
-  S('The lion is big and angry.', 'האריה גדול וכועס', ['האריה גדול ושמח', 'האריה קטן וכועס', 'הדוב גדול וכועס'], 2),
-  S('I eat pizza on Friday.', 'אני אוכל פיצה ביום שישי', ['אני אוכל פיצה ביום שני', 'אני אוכל עוגה ביום שישי', 'אני מכין פיצה ביום שישי'], 3),
-  S('The baby is tired.', 'התינוק עייף', ['התינוק שמח', 'התינוק רעב', 'הילדה עייפה']),
-  S('Grandma has a white cat.', 'לסבתא יש חתול לבן', ['לסבא יש חתול לבן', 'לסבתא יש חתול שחור', 'לסבתא יש כלב לבן'], 2),
-  S('The rabbit eats a carrot.', 'הארנב אוכל גזר', ['הארנב אוכל תפוח', 'הסוס אוכל גזר', 'הארנב רואה גזר'], 2),
-  S('The moon is white and the sun is yellow.', 'הירח לבן והשמש צהובה', ['הירח צהוב והשמש לבנה', 'הירח לבן והשמש חמה', 'הכוכב לבן והשמש צהובה'], 3),
-  S('My friend can jump and run.', 'החבר שלי יכול לקפוץ ולרוץ', ['החבר שלי יכול לשחות ולרוץ', 'האח שלי יכול לקפוץ ולרוץ', 'החבר שלי לא יכול לרוץ'], 2),
-  S('The door is open.', 'הדלת פתוחה', ['הדלת סגורה', 'החלון פתוח', 'הדלת גדולה']),
-  S('It is hot today.', 'חם היום', ['קר היום', 'יורד גשם היום', 'חם מחר'], 2),
-
-  // ---- gaming / YouTube ----
-  S('I play a new game.', 'אני משחק במשחק חדש', ['אני רואה משחק חדש', 'אני משחק במשחק ישן', 'אני קונה משחק חדש']),
-  S('The player has ten coins.', 'לשחקן יש עשרה מטבעות', ['לשחקן יש שני מטבעות', 'לשחקן יש עשרה כוכבים', 'לרובוט יש עשרה מטבעות'], 2),
-  S('I win the game!', 'אני מנצח במשחק!', ['אני מפסיד במשחק!', 'אני מתחיל את המשחק!', 'אני אוהב את המשחק!']),
-  S('My team is fast and strong.', 'הקבוצה שלי מהירה וחזקה', ['הקבוצה שלי איטית וחזקה', 'הקבוצה שלי מהירה ועייפה', 'השחקן שלי מהיר וחזק'], 3),
-  S('The robot is on level five.', 'הרובוט בשלב חמש', ['הרובוט בשלב שש', 'השחקן בשלב חמש', 'הרובוט על המפה'], 2),
-  S('Subscribe to my channel!', 'הירשמו לערוץ שלי!', ['תראו את הסרטון שלי!', 'הירשמו למשחק שלי!', 'תעשו לייק לערוץ שלי!'], 3),
-  S('The video is funny.', 'הסרטון מצחיק', ['הסרטון עצוב', 'המשחק מצחיק', 'הסרטון ארוך'], 2),
-  S('I have new headphones.', 'יש לי אוזניות חדשות', ['יש לי מקלדת חדשה', 'יש לי אוזניות ישנות', 'יש לו אוזניות חדשות'], 3),
-  S('The rocket has speed and power.', 'לרקטה יש מהירות וכוח', ['לרקטה יש מהירות וזהב', 'למכונית יש מהירות וכוח', 'לרקטה אין כוח'], 3),
-  S('Press start to play.', 'לחצו על התחל כדי לשחק', ['לחצו על עצור כדי לשחק', 'לחצו על התחל כדי לצפות', 'לחצו על התחל כדי לנצח'], 2),
-  S('The map is on the screen.', 'המפה על המסך', ['המפה בתוך המשחק', 'השחקן על המסך', 'המפה על השולחן'], 2),
-  S('I do not like to lose.', 'אני לא אוהב להפסיד', ['אני אוהב להפסיד', 'אני לא אוהב לנצח', 'אני לא אוהב לשחק'], 2),
-  S('The gold coin is small.', 'מטבע הזהב קטן', ['מטבע הזהב גדול', 'כוכב הזהב קטן', 'המטבע הכחול קטן'], 2),
-  S('Stop the video and eat.', 'עצרו את הסרטון ותאכלו', ['התחילו את הסרטון ותאכלו', 'עצרו את המשחק ותאכלו', 'עצרו את הסרטון ותשנו'], 3),
+const FIXED = [
+  F('need-eraser', 'I need an eraser.', 'אני צריך מחק.', 'אני רוצה מחק.'),
+  F('want-lunch', 'I want lunch.', 'אני רוצה ארוחת צהריים.', 'אני צריך ארוחת צהריים.'),
+  F('have-eraser-q', 'Do you have an eraser?', 'האם יש לך מחק?', 'אין לי מחק.'),
+  F('no-homework-fri', "I don't have homework on Friday.", 'אין לי שיעורי בית ביום שישי.', 'יש לי שיעורי בית ביום שישי.'),
+  F('sister-brother', 'I have a sister and a brother.', 'יש לי אחות ואח.', 'אין לי אחות ואח.', { alt: ['I have a brother and a sister.'] }),
+  F('learn-math', 'I learn math.', 'אני לומד מתמטיקה.', 'אני לומד אומנות.'),
+  F('write-address', 'I write my address.', 'אני כותב את הכתובת שלי.', 'אני כותב את המספר שלי.'),
+  F('meet-family-sat', 'I meet my family on Saturday.', 'אני פוגש את המשפחה שלי ביום שבת.', 'אני פוגש את המשפחה שלי ביום שישי.'),
+  F('fav-lesson-art', 'My favorite lesson is art.', 'השיעור האהוב עליי הוא אומנות.', 'השיעור האהוב עליי הוא מתמטיקה.'),
+  F('nice-town', 'I live in a nice town.', 'אני גר בעיר נחמדה.', 'אני רוצה עיר נחמדה.'),
+  F('grade-four', 'I am in grade four.', "אני בכיתה ד'.", 'אני בן ארבע.'),
+  F('want-fly', 'I want to fly.', 'אני רוצה לעוף.', 'אני רוצה ללמוד.'),
+  F('week-seven', 'A week has seven days.', 'בשבוע יש שבעה ימים.', 'בשבוע יש שישה ימים.'),
+  F('how-old', 'How old are you?', 'בן כמה אתה?', 'איפה אתה גר?'),
+  F('have-sister-q', 'Do you have a sister?', 'האם יש לך אחות?', 'יש לי אחות.'),
+  F('two-brothers', 'I have two brothers.', 'יש לי שני אחים.', 'יש לי שתי אחיות.'),
+  F('meet-you', 'I want to meet you.', 'אני רוצה לפגוש אותך.', 'אני רוצה לכתוב לך.'),
+  F('your-address', 'What is your address?', 'מה הכתובת שלך?', 'מה המספר שלך?'),
+  F('need-learn', 'I need to learn.', 'אני צריך ללמוד.', 'אני רוצה לעוף.'),
+  F('family-nice', 'My family is nice.', 'המשפחה שלי נחמדה.', 'העיר שלי נחמדה.'),
+  F('nice-family', 'I have a nice family.', 'יש לי משפחה נחמדה.', 'יש לי עיר נחמדה.'),
+  F('live-town', 'I live in a town.', 'אני גר בעיר.', 'אני לומד בעיר.'),
+  F('math-art-mon', 'I have math and art on Monday.', 'יש לי מתמטיקה ואומנות ביום שני.', 'יש לי מתמטיקה ואומנות ביום ראשון.', { alt: ['I have art and math on Monday.'] }),
+  F('homework-q', 'Do you have homework?', 'האם יש לך שיעורי בית?', 'יש לי שיעורי בית.'),
+  F('brother-grade', 'My brother is in grade six.', "האח שלי בכיתה ו'.", "האחות שלי בכיתה ו'."),
+  F('pink-eraser', 'I need a pink eraser.', 'אני צריך מחק ורוד.', 'אני צריך מחק כחול.'),
 ];
 
-// For the builder: distractor words that are plausible but not in the sentence
-export const BUILDER_DISTRACTORS = ['dog', 'red', 'big', 'not', 'on', 'in', 'cat', 'she', 'he', 'has', 'is', 'game', 'ten'];
+const LESSONS = [
+  { en: 'math', he: 'מתמטיקה' },
+  { en: 'art', he: 'אומנות' },
+  { en: 'homework', he: 'שיעורי בית' },
+];
+
+// Template variants: the near-miss distractors are the same sentence with another color / day / number
+const TEMPLATED = [
+  ...COLORS.map((c) => ({ group: 'fav-color', key: c.en, en: `My favorite color is ${c.en}.`, he: `הצבע האהוב עליי הוא ${c.he}.` })),
+  ...COLORS.map((c) => ({ group: 'eraser-color', key: c.en, en: `My eraser is ${c.en}.`, he: `המחק שלי ${c.he}.` })),
+  ...DAYS.flatMap((d) => LESSONS.map((l) => ({ group: `lesson-day-${l.en}`, key: d.en, en: `I have ${l.en} on ${d.en}.`, he: `יש לי ${l.he} ב${d.he}.` }))),
+  ...DAYS.map((d) => ({ group: 'fav-day', key: d.en, en: `My favorite day is ${d.en}.`, he: `היום האהוב עליי הוא ${d.he}.` })),
+  ...NUMBER_WORDS.map((n) => ({ group: 'fav-number', key: n.en, en: `My favorite number is ${n.en}.`, he: `המספר האהוב עליי הוא ${n.he}.` })),
+  ...NUMBER_WORDS.filter((n) => n.digit >= 7).map((n) => ({ group: 'age', key: n.en, en: `I am ${n.en}.`, he: `אני בן ${n.he}.` })),
+].map((s) => ({ ...s, id: `${s.group}:${s.key}` }));
+
+export const SENTENCES = [...FIXED, ...TEMPLATED];
+export const SENTENCE_GROUPS = [...new Set(SENTENCES.map((s) => s.group))];
+
+// Word tokens without the final punctuation mark: "I need an eraser." -> ["I","need","an","eraser"]
+export const tokensOf = (en) => en.replace(/[.?!]$/, '').split(' ');
+export const endMark = (en) => (/[.?!]$/.test(en) ? en.at(-1) : '');
+export const wordCount = (s) => tokensOf(s.en).length;
+
+// Fill in the blank: exactly one option fits the sentence (the others are from other topics)
+const Z = (en, answer, options, he) => ({ en, answer, options, he });
+export const CLOZE = [
+  Z('I ___ an eraser.', 'need', ['need', 'Monday', 'blue'], 'אני צריך מחק.'),
+  Z('I have math on ___.', 'Sunday', ['Sunday', 'eraser', 'write'], 'יש לי מתמטיקה ביום ראשון.'),
+  Z('My favorite ___ is blue.', 'color', ['color', 'learn', 'eleven'], 'הצבע האהוב עליי הוא כחול.'),
+  Z('How ___ are you?', 'old', ['old', 'Friday', 'homework'], 'בן כמה אתה?'),
+  Z('I ___ in a nice town.', 'live', ['live', 'lesson', 'red'], 'אני גר בעיר נחמדה.'),
+  Z('Do you ___ a brother?', 'have', ['have', 'eight', 'town'], 'האם יש לך אח?'),
+  Z('I have a sister and a ___.', 'brother', ['brother', 'learn', 'write'], 'יש לי אחות ואח.'),
+  Z("I don't have ___ on Friday.", 'homework', ['homework', 'fly', 'nice'], 'אין לי שיעורי בית ביום שישי.'),
+  Z('A week has ___ days.', 'seven', ['seven', 'Sunday', 'art'], 'בשבוע יש שבעה ימים.'),
+  Z('I ___ math.', 'learn', ['learn', 'town', 'ten'], 'אני לומד מתמטיקה.'),
+  Z('I want ___.', 'lunch', ['lunch', 'write', 'need'], 'אני רוצה ארוחת צהריים.'),
+  Z('Superman can ___.', 'fly', ['fly', 'lunch', 'address'], 'סופרמן יכול לעוף.'),
+  Z('I ___ my address.', 'write', ['write', 'family', 'pink'], 'אני כותב את הכתובת שלי.'),
+  Z('My ___ is nice.', 'family', ['family', 'learn', 'need'], 'המשפחה שלי נחמדה.'),
+  Z('I am in ___ four.', 'grade', ['grade', 'write', 'yellow'], "אני בכיתה ד'."),
+  Z('I live in a nice ___.', 'town', ['town', 'learn', 'nine'], 'אני גר בעיר נחמדה.'),
+  Z('Red, blue and ___ are colors.', 'green', ['green', 'Friday', 'family'], 'אדום, כחול וירוק הם צבעים.'),
+  Z('Five, six, ___, eight.', 'seven', ['seven', 'gray', 'meet'], 'חמש, שש, שבע, שמונה.'),
+  Z('Monday, Tuesday, ___.', 'Wednesday', ['Wednesday', 'eleven', 'eraser'], 'יום שני, יום שלישי, יום רביעי.'),
+  Z('I ___ to meet my family.', 'want', ['want', 'lunch', 'orange'], 'אני רוצה לפגוש את המשפחה שלי.'),
+  Z('My favorite lesson is ___.', 'art', ['art', 'need', 'write'], 'השיעור האהוב עליי הוא אומנות.'),
+  Z('___ you have an eraser?', 'Do', ['Do', 'Red', 'Six'], 'האם יש לך מחק?'),
+  Z('I ___ have homework.', "don't", ["don't", 'nice', 'Thursday'], 'אין לי שיעורי בית.'),
+  Z('What is your ___?', 'address', ['address', 'fly', 'white'], 'מה הכתובת שלך?'),
+  Z('I ___ my sister on Saturday.', 'meet', ['meet', 'lunch', 'eleven'], 'אני פוגש את אחותי ביום שבת.'),
+  Z('Math is my favorite ___.', 'lesson', ['lesson', 'fly', 'nine'], 'מתמטיקה היא השיעור האהוב עליי.'),
+  Z('I have ___ on Wednesday.', 'homework', ['homework', 'write', 'nice'], 'יש לי שיעורי בית ביום רביעי.'),
+  Z('My eraser is ___.', 'pink', ['pink', 'Friday', 'learn'], 'המחק שלי ורוד.'),
+  Z('There are seven days in a ___.', 'week', ['week', 'blue', 'write'], 'יש שבעה ימים בשבוע.'),
+  Z('Ten, eleven, ___.', 'twelve', ['twelve', 'Tuesday', 'brown'], 'עשר, אחת-עשרה, שתים-עשרה.'),
+  Z('Saturday, Sunday, ___.', 'Monday', ['Monday', 'purple', 'three'], 'יום שבת, יום ראשון, יום שני.'),
+  Z('Black and ___ are colors.', 'white', ['white', 'Thursday', 'homework'], 'שחור ולבן הם צבעים.'),
+];
